@@ -1,0 +1,12 @@
+# Heavy local assets (kept outside the repo)
+/model/
+/qin echo/
+
+# Test artifacts
+/.shots/
+/.verify/
+
+# OS / editor
+Thumbs.db
+.DS_Store
+node_modules/

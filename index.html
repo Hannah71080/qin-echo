@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0c">
+<title>Qin Terracotta Warriors · Digital Exhibition</title>
+<style>
+:root{
+  --bg:#0a0a0c;
+  --surface:#141418;
+  --surface-light:#1e1e24;
+  --border:rgba(176,141,87,.2);
+  --bronze:#b08d57;
+  --bronze-light:#d4b87a;
+  --bronze-dark:#7a5c35;
+  --accent:#c45c3e;
+  --text:#f0ebe3;
+  --text-dim:#9e9588;
+  --gold:#e8c547;
+  --success:#5a9e6e;
+  --w:390px;
+  --h:844px;
+  --serif:"Noto Serif SC","Songti SC",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d0d0f;font-family:var(--sans);color:var(--text)}
+
+/* Phone Frame */
+#phone-frame{
+  position:fixed;top:50%;left:50%;
+  width:430px;height:932px;
+  background:linear-gradient(180deg,#e8e4e0,#d4d0cc,#c8c4c0);
+  border-radius:56px;padding:6px;
+  box-shadow:0 0 0 1px rgba(0,0,0,.12),0 40px 80px -20px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.35);
+  transform:translate(-50%,-50%);
+  z-index:1000;
+}
+.phone-bezel{
+  width:100%;height:100%;background:#000;border-radius:50px;overflow:hidden;position:relative;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.06);
+}
+.phone-screen{
+  position:absolute;top:14px;left:14px;right:14px;bottom:14px;
+  width:390px;height:844px;border-radius:38px;overflow:hidden;background:var(--bg);
+}
+.dynamic-island{
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);width:92px;height:28px;
+  background:#000;border-radius:18px;z-index:200;pointer-events:none;
+}
+.home-indicator{
+  position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:120px;height:4px;
+  background:rgba(255,255,255,.35);border-radius:2px;z-index:200;pointer-events:none;
+}
+.phone-btn{position:absolute;background:linear-gradient(180deg,#d4d0cc,#b8b4b0);border-radius:2px}
+.btn-ringer{left:-3px;top:90px;width:3px;height:26px;border-radius:2px 0 0 2px}
+.btn-vol-up{left:-3px;top:138px;width:3px;height:44px;border-radius:2px 0 0 2px}
+.btn-vol-down{left:-3px;top:194px;width:3px;height:44px;border-radius:2px 0 0 2px}
+.btn-power{right:-3px;top:156px;width:3px;height:68px;border-radius:0 2px 2px 0}
+
+/* App Container */
+#app{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+
+/* Pages */
+#pages{flex:1;position:relative;overflow:hidden}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:none;flex-direction:column;background:var(--bg)}
+.page.active{display:flex}
+.page::-webkit-scrollbar{display:none}
+#pages *{scrollbar-width:none;-ms-overflow-style:none}
+#pages *::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* Tab Bar */
+#tab-bar{
+  height:80px;background:linear-gradient(180deg,rgba(20,20,24,.92),rgba(14,14,18,.98));
+  border-top:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-around;
+  padding-top:8px;position:relative;z-index:50;backdrop-filter:blur(16px);
+}
+.tab-btn{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:var(--text-dim);font-size:10px;letter-spacing:.4px;cursor:pointer;padding:4px 8px;transition:all .25s}
+.tab-btn svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tab-btn.active{color:var(--bronze)}
+.tab-fab{
+  width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--bronze),var(--bronze-dark));
+  border:3px solid var(--bg);color:#fff;display:flex;align-items:center;justify-content:center;
+  margin-top:-28px;box-shadow:0 6px 20px rgba(176,141,87,.35);cursor:pointer;transition:transform .2s;
+}
+.tab-fab:active{transform:scale(.92)}
+.tab-fab svg{width:26px;height:26px;stroke:#fff;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* Typography */
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:.8px}
+
+/* Utility */
+.skeleton{background:linear-gradient(90deg,var(--surface) 25%,var(--surface-light) 50%,var(--surface) 75%);background-size:200% 100%;animation:skeleton 1.5s infinite}
+@keyframes skeleton{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* Toast */
+#toast{position:absolute;left:50%;bottom:100px;transform:translateX(-50%) translateY(12px);z-index:300;
+  background:rgba(30,30,36,.95);border:1px solid var(--border);border-radius:8px;padding:10px 18px;
+  color:var(--text-dim);font-size:13px;letter-spacing:.3px;opacity:0;pointer-events:none;transition:all .35s}
+#toast.show{opacity:1;transform:translateX(-50%)}
+
+/* Loading */
+#loading{position:absolute;inset:0;z-index:400;background:var(--bg);display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+#loading.show{display:flex}
+#loading .spinner{width:36px;height:36px;border:2px solid var(--border);border-top-color:var(--bronze);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loading p{color:var(--text-dim);font-size:13px;letter-spacing:1px}
+
+/* Modal */
+#modal{position:absolute;inset:0;z-index:350;display:none;align-items:center;justify-content:center;
+  background:rgba(7,7,10,.65);backdrop-filter:blur(6px)}
+#modal.show{display:flex}
+.modal-card{width:340px;background:linear-gradient(180deg,var(--surface-light),var(--surface));border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+
+/* Responsive scaling for smaller screens */
+@media (max-height:980px) or (max-width:450px){
+  #phone-frame{transform:translate(-50%,-50%) scale(var(--phone-scale,1))}
+}
+</style>
+</head>
+<body>
+
+<div id="phone-frame">
+  <div class="phone-bezel">
+    <div class="phone-screen">
+      <div id="app">
+        <div id="pages">
+          <!-- Pages will be injected here -->
+        </div>
+        <nav id="tab-bar">
+          <!-- Tab buttons will be injected here -->
+        </nav>
+      </div>
+      <div id="toast"></div>
+      <div id="loading"><div class="spinner"></div><p>Loading...</p></div>
+      <div id="modal"></div>
+    </div>
+    <div class="dynamic-island"></div>
+    <div class="home-indicator"></div>
+    <div class="phone-btn btn-ringer"></div>
+    <div class="phone-btn btn-vol-up"></div>
+    <div class="phone-btn btn-vol-down"></div>
+    <div class="phone-btn btn-power"></div>
+  </div>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script>window.THREE||document.write('\x3Cscript src="https://unpkg.com/three@0.147.0/build/three.min.js">\x3C/script>');</script>
+<script src="lib/OrbitControls.js"></script>
+<script>window.THREE&&window.THREE.OrbitControls||document.write('\x3Cscript src="https://unpkg.com/three@0.147.0/examples/js/controls/OrbitControls.js">\x3C/script>');</script>
+<script src="lib/GLTFLoader.js"></script>
+<script>window.THREE&&window.THREE.GLTFLoader||document.write('\x3Cscript src="https://unpkg.com/three@0.147.0/examples/js/loaders/GLTFLoader.js">\x3C/script>');</script>
+
+<script>
+(function(){
+'use strict';
+
+/* ========== CONFIG ========== */
+var ASSETS={
+  person1:{photo:'../qin echo/assets/design/model/person1/photo/',noColor:'../qin echo/assets/design/model/person1/no color/',color:'../qin echo/assets/design/model/person1/color/'},
+  person2:{photo:'../qin echo/assets/design/model/person2/photo/',noColor:'../qin echo/assets/design/model/person2/no color/',color:'../qin echo/assets/design/model/person2/color/'},
+  gallery:'../qin echo/assets/design/model2/',
+  game:'../qin echo/assets/design/model3/'
+};
+
+/* ========== STATE ========== */
+var state={
+  currentPage:'home',
+  collected:[1,2,3,5,8,13,21,34],
+  restored:[2,5,8],
+  records:7,
+  gold:1250,
+  xp:2400,
+  level:5,
+  achievements:['first_scan','bronze_collector','restorer','historian','explorer'],
+  unlocked:{1:true,2:true,3:true,5:true,8:true,13:true,21:true,34:true},
+  currentPerson:null,
+  scanMode:'photo'
+};
+
+function save(){localStorage.setItem('qin_state',JSON.stringify(state));}
+function load(){
+  var s=localStorage.getItem('qin_state');
+  if(s) Object.assign(state,JSON.parse(s));
+}
+load();
+
+/* ========== UTILS ========== */
+var $=function(id){return document.getElementById(id);};
+var $$=function(sel){return Array.prototype.slice.call(document.querySelectorAll(sel));};
+function toast(msg){
+  var t=$('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},3000);
+}
+function showLoading(show,txt){var l=$('loading');l.classList.toggle('show',show);if(txt)l.querySelector('p').textContent=txt;}
+
+/* ========== THREE.JS MANAGER ========== */
+var sceneManager={
+  scene:null,camera:null,renderer:null,controls:null,animationId:null,
+  init:function(containerId){
+    var container=$(containerId);
+    if(!container||!window.THREE)return;
+    this.cleanup();
+    var w=container.clientWidth||390,h=container.clientHeight||400;
+    this.scene=new THREE.Scene();
+    this.scene.background=new THREE.Color(0x0a0a0c);
+    this.camera=new THREE.PerspectiveCamera(45,w/h,0.1,100);
+    this.camera.position.set(0,0.8,3.2);
+    this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+    this.renderer.setSize(w,h);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    this.renderer.outputEncoding=THREE.sRGBEncoding;
+    this.renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    container.appendChild(this.renderer.domElement);
+    this.controls=new THREE.OrbitControls(this.camera,this.renderer.domElement);
+    this.controls.enableDamping=true;
+    this.controls.dampingFactor=0.08;
+    this.controls.minDistance=1.5;
+    this.controls.maxDistance=6;
+    this.controls.target.set(0,0.6,0);
+    this.addLights();
+    this.animate();
+    return this;
+  },
+  addLights:function(){
+    this.scene.add(new THREE.HemisphereLight(0xcfd6e6,0x3a3028,0.8));
+    var key=new THREE.DirectionalLight(0xfff1dc,1.0);
+    key.position.set(2,3,2);this.scene.add(key);
+    var fill=new THREE.DirectionalLight(0x9db4c8,0.3);
+    fill.position.set(-2,1,-1);this.scene.add(fill);
+  },
+  loadModel:function(path,onLoad,onError){
+    if(!window.THREE||!window.THREE.GLTFLoader){if(onError)onError('Three.js not loaded');return;}
+    var loader=new THREE.GLTFLoader();
+    loader.load(path,function(gltf){
+      var root=gltf.scene;
+      root.traverse(function(o){if(o.isMesh&&o.material){var ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(function(m){if(m)m.vertexColors=false;});}});
+      onLoad&&onLoad(root);
+    },undefined,onError);
+  },
+  normalizeModel:function(root,height){
+    height=height||2.0;
+    var box=new THREE.Box3().setFromObject(root);
+    var h=box.max.y-box.min.y;
+    if(h<=0)return;
+    var s=height/h;
+    root.scale.setScalar(s);
+    var b2=new THREE.Box3().setFromObject(root);
+    root.position.y+=-b2.min.y;
+  },
+  animate:function(){
+    var self=this;
+    this.animationId=requestAnimationFrame(function(){self.animate();});
+    if(this.controls)this.controls.update();
+    if(this.renderer&&this.scene&&this.camera)this.renderer.render(this.scene,this.camera);
+  },
+  cleanup:function(){
+    if(this.animationId){cancelAnimationFrame(this.animationId);this.animationId=null;}
+    if(this.renderer){this.renderer.dispose();if(this.renderer.domElement&&this.renderer.domElement.parentNode)this.renderer.domElement.parentNode.removeChild(this.renderer.domElement);}
+    this.scene=null;this.camera=null;this.renderer=null;this.controls=null;
+  }
+};
+
+/* ========== IMAGE RECOGNITION (multi-scale NCC on 16x16 luminance) ========== */
+var imageRec={
+  refs:{},
+  N:16,
+  loadRef:function(imgUrl,key,cb){
+    var self=this;
+    var img=new Image();
+    img.crossOrigin='anonymous';
+    img.onload=function(){
+      try{self.refs[key]=self.signature(img);}catch(e){}
+      if(cb)cb(!!self.refs[key]);
+    };
+    img.onerror=function(){if(cb)cb(false);};
+    img.src=imgUrl;
+  },
+  region:function(source,x,y,w,h){
+    var N=this.N;
+    if(!this._cv){this._cv=document.createElement('canvas');this._cv.width=N;this._cv.height=N;this._ctx=this._cv.getContext('2d');}
+    var ctx=this._ctx;
+    ctx.drawImage(source,x,y,w,h,0,0,N,N);
+    var d=ctx.getImageData(0,0,N,N).data;
+    var v=new Float32Array(N*N);
+    var sum=0,i;
+    for(i=0;i<v.length;i++){
+      v[i]=(0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2])/255;
+      sum+=v[i];
+    }
+    var mean=sum/v.length,norm=0;
+    for(i=0;i<v.length;i++){v[i]-=mean;norm+=v[i]*v[i];}
+    norm=Math.sqrt(norm)||1;
+    for(i=0;i<v.length;i++)v[i]/=norm;
+    return v;
+  },
+  signature:function(source){
+    var iw=source.videoWidth||source.naturalWidth||source.width;
+    var ih=source.videoHeight||source.naturalHeight||source.height;
+    if(!iw||!ih)throw new Error('empty frame');
+    var s=Math.min(iw,ih);
+    return {vec:this.region(source,(iw-s)/2,(ih-s)/2,s,s)};
+  },
+  ncc:function(a,b){
+    var d=0;
+    for(var i=0;i<a.length;i++)d+=a[i]*b[i];
+    if(d>1)d=1;
+    if(d<-1)d=-1;
+    return 1-d;
+  },
+  candidates:function(videoEl,iw,ih){
+    var m=Math.min(iw,ih);
+    var scales=[0.4,0.5,0.6,0.7,0.8,0.9,1.0];
+    var offs=[-0.2,-0.1,0,0.1,0.2];
+    var out=[];
+    for(var si=0;si<scales.length;si++){
+      var side=m*scales[si];
+      for(var oy=0;oy<offs.length;oy++){
+        for(var ox=0;ox<offs.length;ox++){
+          var x=(iw-side)/2+offs[ox]*m;
+          var y=(ih-side)/2+offs[oy]*m;
+          x=Math.max(0,Math.min(iw-side,x));
+          y=Math.max(0,Math.min(ih-side,y));
+          out.push(this.region(videoEl,x,y,side,side));
+        }
+      }
+    }
+    return out;
+  },
+  identify:function(videoEl){
+    if(!videoEl)return null;
+    try{
+      var iw=videoEl.videoWidth||videoEl.naturalWidth||videoEl.width;
+      var ih=videoEl.videoHeight||videoEl.naturalHeight||videoEl.height;
+      if(!iw||!ih)return null;
+      var keys=Object.keys(this.refs);
+      if(!keys.length)return null;
+      var cands=this.candidates(videoEl,iw,ih);
+      var scores=[];
+      for(var ki=0;ki<keys.length;ki++){
+        var ref=this.refs[keys[ki]].vec,best=Infinity;
+        for(var ci=0;ci<cands.length;ci++){
+          var d=this.ncc(cands[ci],ref);
+          if(d<best)best=d;
+        }
+        scores.push({key:keys[ki],d:best});
+      }
+      scores.sort(function(a,b){return a.d-b.d;});
+      var top=scores[0],second=scores[1]?scores[1].d:2;
+      return {
+        key:top.key,
+        distance:Math.round(Math.max(0,top.d)*32),
+        gap:Math.round((second-top.d)*32),
+        confidence:Math.round(Math.max(0,1-top.d)*100)
+      };
+    }catch(e){return null;}
+  }
+};
+
+/* ========== PHONE SCALE ========== */
+function fitPhone(){
+  var f=document.getElementById('phone-frame');
+  var s=Math.min(window.innerWidth/450,window.innerHeight/970)*0.96;
+  f.style.setProperty('--phone-scale',s);
+  f.style.transform='translate(-50%,-50%) scale('+s+')';
+}
+fitPhone();window.addEventListener('resize',fitPhone);
+
+/* ========== PAGE ROUTER ========== */
+var pages={};
+var tabs=[];
+
+function registerPage(id,renderFn){pages[id]=renderFn;}
+function switchPage(id){
+  if(id===state.currentPage&&$('page-'+id))return;
+  if(state.currentPage==='scan'&&id!=='scan'&&typeof scanLeave==='function')scanLeave();
+  state.currentPage=id;
+  $$('.page').forEach(function(p){p.classList.remove('active');});
+  $$('.tab-btn').forEach(function(t){t.classList.toggle('active',t.dataset.page===id);});
+  var p=$('page-'+id);
+  if(!p&&pages[id]){pages[id]();p=$('page-'+id);}
+  if(p)p.classList.add('active');
+  save();
+}
+
+/* ========== TAB BAR ========== */
+var TAB_ITEMS=[
+  {id:'home',label:'Home',icon:'<svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>'},
+  {id:'gallery',label:'Gallery',icon:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>'},
+  {id:'scan',label:'',icon:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4m10-10h-4M6 12H2m16.24-6.24l-2.82 2.82M8.58 15.42l-2.82 2.82m12.48 0l-2.82-2.82M8.58 8.58L5.76 5.76"/></svg>',fab:true},
+  {id:'game',label:'Game',icon:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>'},
+  {id:'profile',label:'Profile',icon:'<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'}
+];
+
+function renderTabBar(){
+  var nav=$('tab-bar');
+  TAB_ITEMS.forEach(function(t){
+    var btn=document.createElement('button');
+    if(t.fab){
+      btn.className='tab-fab';btn.innerHTML=t.icon;
+      btn.onclick=function(){switchPage('scan');};
+    }else{
+      btn.className='tab-btn'+(state.currentPage===t.id?' active':'');
+      btn.dataset.page=t.id;
+      btn.innerHTML=t.icon+'<span>'+t.label+'</span>';
+      btn.onclick=function(){switchPage(t.id);};
+    }
+    nav.appendChild(btn);
+  });
+}
+
+/* ========== PAGE: HOME ========== */
+registerPage('home',function(){
+  var container=$('pages');
+  var div=document.createElement('div');
+  div.id='page-home';div.className='page active';
+  div.innerHTML=
+    '<div style="padding:52px 20px 20px">'+
+      '<h1 style="font-size:28px;color:var(--bronze);margin-bottom:4px">Qin Dynasty</h1>'+
+      '<p style="font-size:13px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase">Terracotta Warriors</p>'+
+    '</div>'+
+    '<div style="height:200px;background:linear-gradient(180deg,rgba(176,141,87,.08),transparent);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">'+
+      '<div style="font-size:120px;opacity:.06;position:absolute">&#x2620;</div>'+
+      '<div style="text-align:center">'+
+        '<p style="font-family:var(--serif);font-size:42px;color:var(--bronze);opacity:.25">秦</p>'+
+        '<p style="font-size:11px;color:var(--text-dim);letter-spacing:4px;margin-top:4px">221 BC</p>'+
+      '</div>'+
+    '</div>'+
+    '<div style="padding:0 20px 20px">'+
+      '<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px">'+
+        '<h3 style="font-size:15px;color:var(--bronze);margin-bottom:10px">The Eighth Wonder</h3>'+
+        '<p style="font-size:13px;line-height:1.7;color:var(--text-dim)">Over <strong style="color:var(--text)">8,000</strong> unique terracotta figures buried with Emperor Qin Shi Huang. Each face is distinct — a hallmark of Qin artistry. The General stands <strong style="color:var(--text)">2 meters</strong> tall.</p>'+
+      '</div>'+
+      '<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px">'+
+        '<h3 style="font-size:15px;color:var(--bronze);margin-bottom:12px">Restoration Comparison</h3>'+
+        '<div style="display:flex;gap:12px">'+
+          '<div id="home-gray-card" style="flex:1;background:var(--surface-light);border-radius:10px;padding:12px;text-align:center;cursor:pointer;border:2px solid transparent;transition:all .25s">'+
+            '<div style="width:100%;height:100px;background:linear-gradient(180deg,#3a3530,#2a2520);border-radius:6px;margin-bottom:8px;display:flex;align-items:center;justify-content:center"><span style="font-size:32px;opacity:.3">&#x2620;</span></div>'+
+            '<p style="font-size:12px;color:var(--text-dim)">Excavated</p>'+
+          '</div>'+
+          '<div id="home-color-card" style="flex:1;background:var(--surface-light);border-radius:10px;padding:12px;text-align:center;cursor:pointer;border:2px solid transparent;transition:all .25s">'+
+            '<div style="width:100%;height:100px;background:linear-gradient(180deg,#8B4513,#A0522D);border-radius:6px;margin-bottom:8px;display:flex;align-items:center;justify-content:center"><span style="font-size:32px;opacity:.3">&#x2620;</span></div>'+
+            '<p style="font-size:12px;color:var(--text-dim)">Restored</p>'+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+      '<h3 style="font-size:15px;color:var(--bronze);margin:0 0 12px 12px">Qin Arsenal</h3>'+
+      '<div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch">'+
+        '<div style="min-width:140px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px">'+
+          '<div style="width:40px;height:40px;background:rgba(176,141,87,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px"><span style="font-size:20px">&#x2694;</span></div>'+
+          '<p style="font-size:13px;font-weight:600;margin-bottom:4px">Bronze Sword</p>'+
+          '<p style="font-size:11px;color:var(--text-dim);line-height:1.5">Chromium-plated, 91cm blade</p>'+
+        '</div>'+
+        '<div style="min-width:140px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px">'+
+          '<div style="width:40px;height:40px;background:rgba(176,141,87,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px"><span style="font-size:20px">&#x27B6;</span></div>'+
+          '<p style="font-size:13px;font-weight:600;margin-bottom:4px">Crossbow</p>'+
+          '<p style="font-size:11px;color:var(--text-dim);line-height:1.5">Trigger mechanism, 800m range</p>'+
+        '</div>'+
+        '<div style="min-width:140px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px">'+
+          '<div style="width:40px;height:40px;background:rgba(176,141,87,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px"><span style="font-size:20px">&#x1F3F9;</span></div>'+
+          '<p style="font-size:13px;font-weight:600;margin-bottom:4px">Dagger-axe</p>'+
+          '<p style="font-size:11px;color:var(--text-dim);line-height:1.5">Ge · Halberd · Ji variants</p>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  container.appendChild(div);
+
+  // Comparison card interaction
+  var grayCard=$('home-gray-card'),colorCard=$('home-color-card');
+  if(grayCard)grayCard.onclick=function(){grayCard.style.borderColor='var(--bronze)';colorCard.style.borderColor='transparent';};
+  if(colorCard)colorCard.onclick=function(){colorCard.style.borderColor='var(--bronze)';grayCard.style.borderColor='transparent';};
+});
+
+/* ========== PAGE: GALLERY ========== */
+var EXHIBITS=[];
+for(var i=1;i<=66;i++){
+  var cats=['face','costume','weapon'];
+  var titles=['Warrior Face #','Armor Type #','Bronze Weapon #','Officer Portrait #','Ceramic Detail #','Restoration Piece #'];
+  EXHIBITS.push({
+    id:i,
+    title:titles[i%6]+i,
+    category:cats[i%3],
+    unlocked:!!state.unlocked[i],
+    thumbnail:null
+  });
+}
+
+registerPage('gallery',function(){
+  var container=$('pages');
+  var div=document.createElement('div');
+  div.id='page-gallery';div.className='page';
+  div.innerHTML=
+    '<div style="padding:52px 20px 12px">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">'+
+        '<h2 style="font-size:22px">Gallery</h2>'+
+        '<span style="font-size:13px;color:var(--bronze);font-weight:600">'+state.collected.length+'/66</span>'+
+      '</div>'+
+      '<div style="width:100%;height:4px;background:var(--surface);border-radius:2px;margin-bottom:16px;overflow:hidden">'+
+        '<div style="width:'+(state.collected.length/66*100)+'%;height:100%;background:linear-gradient(90deg,var(--bronze),var(--bronze-light));border-radius:2px;transition:width .6s"></div>'+
+      '</div>'+
+      '<div style="display:flex;gap:8px;margin-bottom:16px;overflow-x:auto">'+
+        '<button class="chip active" data-filter="all" style="padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;white-space:nowrap;cursor:pointer">All</button>'+
+        '<button class="chip" data-filter="face" style="padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font-size:12px;white-space:nowrap;cursor:pointer">Face</button>'+
+        '<button class="chip" data-filter="costume" style="padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font-size:12px;white-space:nowrap;cursor:pointer">Costume</button>'+
+        '<button class="chip" data-filter="weapon" style="padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font-size:12px;white-space:nowrap;cursor:pointer">Weapon</button>'+
+      '</div>'+
+      '<div id="gallery-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"></div>'+
+    '</div>';
+  container.appendChild(div);
+  renderGallery('all');
+
+  $$('#page-gallery .chip').forEach(function(c){
+    c.onclick=function(){
+      $$('#page-gallery .chip').forEach(function(x){x.classList.remove('active');x.style.background='transparent';x.style.color='var(--text-dim)';});
+      c.classList.add('active');c.style.background='var(--surface)';c.style.color='var(--text)';
+      renderGallery(c.dataset.filter);
+    };
+  });
+});
+
+function renderGallery(filter){
+  var grid=$('gallery-grid');if(!grid)return;
+  grid.innerHTML='';
+  EXHIBITS.forEach(function(ex){
+    if(filter!=='all'&&ex.category!==filter)return;
+    var card=document.createElement('div');
+    card.style.cssText='aspect-ratio:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;position:relative;overflow:hidden;cursor:pointer;transition:transform .2s';
+    if(ex.unlocked){
+      card.innerHTML='<div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(176,141,87,.08),transparent)"></div>'+
+        '<div style="position:absolute;bottom:0;left:0;right:0;padding:8px;background:linear-gradient(transparent,rgba(0,0,0,.6))"><p style="font-size:10px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+ex.title+'</p></div>';
+    }else{
+      card.style.opacity='.5';
+      card.innerHTML='<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-dim)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><circle cx="12" cy="7" r="4"/></svg></div>';
+    }
+    card.onclick=function(){if(ex.unlocked)toast(ex.title+' · View in 3D');else toast('Unlock in Scan');};
+    grid.appendChild(card);
+  });
+}
+
+/* ========== PAGE: SCAN ========== */
+var PERSON_FILES={
+  person1:{photo:'photo1.png',noColor:'c0c97acc-178d-462f-9332-03a42365456a.glb',color:'ancient warrior 3d model.glb',name:'Warrior M-01',code:'PIT 1 - ARCHER'},
+  person2:{photo:'783b79a64abc750bba2283c6a53642c4.png',noColor:'1cf8398c-9845-4af9-a4ea-04d3ac907dfd.glb',color:'53b5d360-8943-4004-95f1-3ed6234fcb2a.glb',name:'Warrior M-02',code:'PIT 2 - CHARIOTEER'}
+};
+var PART_INFO={
+  face:{
+    title:'A Thousand Faces',
+    desc:'Every warrior carries a distinct face - no two of the 8,000 figures are identical. Each was hand-sculpted and finished to suggest an individual character.',
+    item:{label:'Warrior Face Study',cat:'face',title:'Warrior Face - 1,000 faces',desc:'Hand-sculpted / Fired clay'}
+  },
+  costume:{
+    title:'Lamellar Battle Armor',
+    desc:'Armor plates were modeled in clay with rivets and laces fully articulated. Eight armor types marked rank, branch of service and region.',
+    item:{label:'Lamellar Armor',cat:'costume',title:'Battle Armor - 8 types',desc:'Lamellar plates / Pigment traces'}
+  },
+  weapon:{
+    title:'Qin Bronze Sword',
+    desc:'The blade carries a chromium-salt oxide layer that kept it rust free for over 2,000 years - a technique not seen again until the 20th century.',
+    item:{label:'Qin Bronze Sword',cat:'weapon',title:'Qin Bronze Sword - Chromium plating - 91 cm',desc:'Bronze / Chromium-salt coating'}
+  }
+};
+var scanStream=null;
+var viewer3d=null;
+var currentItem=null;
+var currentPart=null;
+
+registerPage('scan',function(){
+  var container=$('pages');
+  var div=document.createElement('div');
+  div.id='page-scan';div.className='page';div.style.overflow='hidden';
+  div.innerHTML=
+    '<div id="scan-main" style="flex:1;display:flex;flex-direction:column;min-height:0;background:radial-gradient(120% 85% at 50% 0%,#15120d 0%,#08080a 62%)">'+
+      '<div style="padding:48px 20px 6px;text-align:center;flex-shrink:0">'+
+        '<h2 style="font-size:16px;color:var(--bronze);letter-spacing:3px">SCAN RELIC</h2>'+
+        '<p style="font-size:11px;color:var(--text-dim);margin-top:5px">Point the camera at a warrior reference</p>'+
+      '</div>'+
+      '<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:6px 24px;min-height:0">'+
+        '<div id="scan-frame" style="position:relative;width:100%;max-width:298px;aspect-ratio:3/4;flex-shrink:0;border-radius:16px;overflow:hidden;background:#050506;border:1px solid rgba(176,141,87,.28);box-shadow:0 18px 40px -18px rgba(0,0,0,.8),inset 0 0 40px rgba(0,0,0,.6)">'+
+          '<img id="scan-ghost" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.07;filter:grayscale(1) contrast(1.15)">'+
+          '<div style="position:absolute;inset:0;background-image:linear-gradient(rgba(176,141,87,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(176,141,87,.055) 1px,transparent 1px);background-size:22px 22px;pointer-events:none"></div>'+
+          '<video id="scan-video" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s"></video>'+
+          '<span class="sw-corner" style="top:10px;left:10px;border-top:2px solid var(--bronze);border-left:2px solid var(--bronze);border-top-left-radius:6px"></span>'+
+          '<span class="sw-corner" style="top:10px;right:10px;border-top:2px solid var(--bronze);border-right:2px solid var(--bronze);border-top-right-radius:6px"></span>'+
+          '<span class="sw-corner" style="bottom:10px;left:10px;border-bottom:2px solid var(--bronze);border-left:2px solid var(--bronze);border-bottom-left-radius:6px"></span>'+
+          '<span class="sw-corner" style="bottom:10px;right:10px;border-bottom:2px solid var(--bronze);border-right:2px solid var(--bronze);border-bottom-right-radius:6px"></span>'+
+          '</div>'+
+      '</div>'+
+      '<p id="scan-hint" style="text-align:center;font-size:12px;color:var(--bronze-light);letter-spacing:.7px;margin:2px 0 10px;flex-shrink:0">Align hairstyle / costume / weapon</p>'+
+      '<div style="display:flex;justify-content:center;gap:12px;padding:0 20px;flex-shrink:0">'+
+        '<button id="btn-camera" class="sw-pill sw-ghost">Open Camera</button>'+
+        '<button id="btn-identify" class="sw-pill sw-solid" style="display:none">Identify</button>'+
+      '</div>'+
+      '<div style="display:flex;justify-content:center;gap:10px;margin:10px 0 12px;flex-shrink:0">'+
+        '<button class="sw-mini" data-demo="person1">Demo - M-01</button>'+
+        '<button class="sw-mini" data-demo="person2">Demo - M-02</button>'+
+      '</div>'+
+      '<div style="display:flex;gap:9px;padding:0 16px 14px;flex-shrink:0">'+
+        '<button class="sw-shortcut" data-part="face">'+
+          '<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 21c0-3.6 2.9-6.2 6.5-6.2s6.5 2.6 6.5 6.2"/><path d="M8.6 5.2c.9-1.3 2.1-2 3.4-2s2.5.7 3.4 2"/></svg>'+
+          '<span>Hairstyle</span></button>'+
+        '<button class="sw-shortcut" data-part="costume">'+
+          '<svg viewBox="0 0 24 24"><path d="M9 3l3 2.6L15 3l4 2-1.7 4v12H6.7V9L5 5z"/><path d="M9 3l3 2.6L15 3"/></svg>'+
+          '<span>Costume</span></button>'+
+        '<button class="sw-shortcut" data-part="weapon">'+
+          '<svg viewBox="0 0 24 24"><path d="M5 19L19 5"/><path d="M14 5h5v5"/><path d="M4 15l5 5"/></svg>'+
+          '<span>Weapon</span></button>'+
+      '</div>'+
+    '</div>'+
+    '<div id="scan-viewer" style="position:absolute;inset:0;z-index:40;display:none;background:#08080a">'+
+      '<div id="viewer-canvas" style="position:absolute;inset:0"></div>'+
+      '<div style="position:absolute;top:0;left:0;right:0;padding:46px 16px 14px;display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,rgba(8,8,10,.94),transparent);pointer-events:none;z-index:10">'+
+        '<button id="viewer-back" style="pointer-events:auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:rgba(20,20,24,.8);color:var(--text);font-size:20px;line-height:1;cursor:pointer">&#x2039;</button>'+
+        '<div><p id="viewer-name" style="font-size:14px;font-family:var(--serif);color:var(--bronze-light)"></p><p id="viewer-sub" style="font-size:10px;color:var(--text-dim);letter-spacing:1px;margin-top:2px"></p></div>'+
+      '</div>'+
+      '<div id="mat-toggle" style="position:absolute;top:96px;left:50%;transform:translateX(-50%);display:flex;background:rgba(20,20,24,.85);border:1px solid var(--border);border-radius:999px;padding:3px;z-index:5;backdrop-filter:blur(10px)">'+
+        '<button class="sw-mat on" data-mat="noColor">Excavated</button>'+
+        '<button class="sw-mat" data-mat="color">Restored</button>'+
+      '</div>'+
+      '<div id="viewer-loading" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(8,8,10,.8);z-index:4">'+
+        '<div class="spinner"></div><p id="viewer-loading-text" style="font-size:12px;color:var(--text-dim);letter-spacing:1px">Loading warrior...</p>'+
+      '</div>'+
+      '<div id="part-pop" style="position:absolute;left:14px;right:14px;bottom:132px;background:rgba(24,22,19,.95);border:1px solid rgba(176,141,87,.35);border-radius:14px;padding:14px 16px;display:none;z-index:6;box-shadow:0 12px 30px rgba(0,0,0,.45)">'+
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">'+
+          '<p id="pop-title" style="font-size:13px;color:var(--bronze-light);font-weight:600"></p>'+
+          '<button id="pop-close" style="background:none;border:none;color:var(--text-dim);font-size:15px;cursor:pointer;line-height:1">&#x2715;</button>'+
+        '</div>'+
+        '<p id="pop-desc" style="font-size:11.5px;color:var(--text-dim);line-height:1.65;margin-top:6px"></p>'+
+      '</div>'+
+      '<div id="viewer-info" style="position:absolute;left:14px;right:14px;bottom:14px;display:flex;align-items:center;gap:12px;background:rgba(24,22,19,.93);border:1px solid var(--border);border-radius:14px;padding:12px 14px;z-index:6;backdrop-filter:blur(10px)">'+
+        '<div style="flex:1;min-width:0">'+
+          '<p id="info-title" style="font-size:12.5px;color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></p>'+
+          '<p id="info-desc" style="font-size:10.5px;color:var(--text-dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></p>'+
+        '</div>'+
+        '<button id="btn-add-gallery" style="flex-shrink:0;padding:9px 14px;border-radius:999px;border:none;background:linear-gradient(135deg,var(--bronze),var(--bronze-dark));color:#fff;font-size:11.5px;font-weight:600;cursor:pointer">Add to Gallery</button>'+
+      '</div>'+
+      '<p id="viewer-hint" style="position:absolute;left:50%;bottom:80px;transform:translateX(-50%);font-size:9.5px;color:rgba(158,149,136,.65);letter-spacing:1.2px;z-index:5;pointer-events:none;white-space:nowrap">DRAG TO ROTATE / TAP GOLDEN DOTS</p>'+
+    '</div>'+
+    '<style>'+
+      '@keyframes fbPulse{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.8}50%{transform:translate(-50%,-50%) scale(1.3);opacity:1}}'+
+      '.sw-corner{position:absolute;width:24px;height:24px;pointer-events:none}'+
+      '.sw-pill{padding:10px 22px;border-radius:999px;font-size:12.5px;letter-spacing:.4px;cursor:pointer;transition:all .2s}'+
+      '.sw-ghost{background:rgba(20,20,24,.9);border:1px solid var(--border);color:var(--bronze-light)}'+
+      '.sw-solid{background:linear-gradient(135deg,var(--bronze),var(--bronze-dark));border:none;color:#fff;box-shadow:0 6px 18px rgba(176,141,87,.28)}'+
+      '.sw-mini{padding:7px 15px;border-radius:999px;border:1px solid rgba(176,141,87,.24);background:rgba(20,20,24,.7);color:var(--text-dim);font-size:11px;cursor:pointer}'+
+      '.sw-shortcut{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:11px 4px;border-radius:12px;border:1px solid rgba(176,141,87,.18);background:rgba(20,20,24,.6);color:var(--text-dim);cursor:pointer;transition:all .2s}'+
+      '.sw-shortcut svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}'+
+      '.sw-shortcut span{font-size:10px;letter-spacing:.5px}'+
+      '.sw-shortcut:active{background:rgba(176,141,87,.16);color:var(--bronze-light)}'+
+      '#mat-toggle .sw-mat{padding:6px 16px;border-radius:999px;border:none;background:none;color:var(--text-dim);font-size:11px;letter-spacing:.4px;cursor:pointer;transition:all .2s}'+
+      '#mat-toggle .sw-mat.on{background:linear-gradient(135deg,var(--bronze),var(--bronze-dark));color:#fff}'+
+      '.fb-hotspot{position:absolute;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--gold);background:rgba(232,197,71,.22);box-shadow:0 0 12px rgba(232,197,71,.55);cursor:pointer;animation:fbPulse 2.2s ease-in-out infinite;transform:translate(-50%,-50%)}'+
+    '</style>';
+  container.appendChild(div);
+
+  var video=$('scan-video'),btnCam=$('btn-camera'),btnId=$('btn-identify'),hint=$('scan-hint'),ghost=$('scan-ghost');
+  ghost.onerror=function(){ghost.style.display='none';};
+  ghost.src=ASSETS.person1.photo+PERSON_FILES.person1.photo;
+
+  ['person1','person2'].forEach(function(k){
+    imageRec.loadRef(ASSETS[k].photo+PERSON_FILES[k].photo,k,function(ok){
+      if(!ok&&window.console)console.warn('Reference hash unavailable: '+k);
+    });
+  });
+
+  btnCam.onclick=function(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Camera API unavailable');return;}
+    navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:960}},audio:false}).then(function(s){
+      scanStream=s;
+      video.srcObject=s;video.style.opacity='1';
+      btnCam.style.display='none';btnId.style.display='inline-block';
+      hint.textContent='Hold steady - then tap Identify';
+    }).catch(function(){toast('Camera access denied - use Demo');});
+  };
+
+  btnId.onclick=function(){
+    if(!video.srcObject){toast('Open the camera first');return;}
+    if(!video.videoWidth){toast('Camera is warming up - try again');return;}
+    setTimeout(function(){
+      var res=imageRec.identify(video);
+      var key=res&&res.key;
+      if(!key){toast('Recognition unavailable - tap a Demo button');return;}
+      if(res.confidence<36){toast('No confident match - center the reference photo and retry');return;}
+      openViewer(key,null);
+      var confidence=res.confidence;
+      if(confidence<60)toast('Closest match '+confidence+'% - '+PERSON_FILES[key].name);
+      else if(res.gap<4)toast('Close call - using best match: '+PERSON_FILES[key].name);
+      else toast('Matched '+confidence+'% - '+PERSON_FILES[key].name);
+    },180);
+  };
+
+  $$('.sw-mini').forEach(function(b){b.onclick=function(){openViewer(b.dataset.demo,null);};});
+  $$('.sw-shortcut').forEach(function(b){
+    b.onclick=function(){openViewer(state.currentPerson||'person1',b.dataset.part);};
+  });
+
+  $('viewer-back').onclick=function(){closeViewer();};
+  $('pop-close').onclick=function(){var p=$('part-pop');if(p)p.style.display='none';};
+  $('btn-add-gallery').onclick=function(){addCurrentToGallery();};
+  $$('#mat-toggle .sw-mat').forEach(function(b){
+    b.onclick=function(){
+      if(!viewer3d)return;
+      if(b.dataset.mat==='color'){
+        if(viewer3d.colorModel)setMaterial('color');
+        else if(!viewer3d.colorLoading)loadColorFor(viewer3d);
+      }else setMaterial('noColor');
+    };
+  });
+});
+
+function stopCamera(){
+  if(scanStream){scanStream.getTracks().forEach(function(t){t.stop();});scanStream=null;}
+  var v=$('scan-video');
+  if(v){v.srcObject=null;v.style.opacity='0';}
+  var bc=$('btn-camera'),bi=$('btn-identify'),hint=$('scan-hint');
+  if(bc)bc.style.display='inline-block';
+  if(bi)bi.style.display='none';
+  if(hint)hint.textContent='Align hairstyle / costume / weapon';
+}
+function scanLeave(){closeViewer();stopCamera();}
+
+function prepModel(root){
+  root.traverse(function(o){
+    if(o.isMesh&&o.material){
+      var ms=Array.isArray(o.material)?o.material:[o.material];
+      ms.forEach(function(m){if(m)m.side=THREE.DoubleSide;});
+    }
+  });
+}
+function normalizeRoot(root,height){
+  var box=new THREE.Box3().setFromObject(root);
+  var h=box.max.y-box.min.y;
+  if(h<=0)return;
+  root.scale.setScalar(height/h);
+  var b2=new THREE.Box3().setFromObject(root);
+  root.position.y+=-b2.min.y;
+  var b3=new THREE.Box3().setFromObject(root);
+  root.position.x-=(b3.min.x+b3.max.x)/2;
+  var b4=new THREE.Box3().setFromObject(root);
+  root.position.z-=(b4.min.z+b4.max.z)/2;
+}
+function showViewerLoading(txt){
+  var l=$('viewer-loading');if(!l)return;
+  l.style.display='flex';
+  var t=$('viewer-loading-text');if(t)t.textContent=txt||'Loading...';
+}
+function hideViewerLoading(){var l=$('viewer-loading');if(l)l.style.display='none';}
+
+function openViewer(personKey,part){
+  var p=PERSON_FILES[personKey];if(!p)return;
+  dispose3D();
+  state.currentPerson=personKey;save();
+  var v=$('scan-viewer');if(!v)return;
+  v.style.display='block';
+  var name=$('viewer-name'),sub=$('viewer-sub');
+  if(name)name.textContent=p.name;
+  if(sub)sub.textContent=p.code;
+  var pop=$('part-pop');if(pop)pop.style.display='none';
+  var oldNotice=$('viewer-notice');if(oldNotice&&oldNotice.parentNode)oldNotice.parentNode.removeChild(oldNotice);
+  currentPart=null;currentItem=null;
+  var mt=$('mat-toggle');if(mt)mt.style.display='flex';
+  $$('#mat-toggle .sw-mat').forEach(function(b){b.classList.toggle('on',b.dataset.mat==='noColor');});
+  var vh=$('viewer-hint');if(vh)vh.textContent='DRAG TO ROTATE / TAP GOLDEN DOTS';
+  setInfo('default');
+  buildViewer(personKey);
+  if(part)showPart(part);
+}
+
+function buildViewer(personKey){
+  var cont=$('viewer-canvas');if(!cont)return;
+  cont.innerHTML='';
+  if(!window.THREE||!window.THREE.GLTFLoader){
+    showViewerLoading('3D engine not available');
+    setTimeout(function(){showPhotoFallback(personKey,'3D engine offline');},400);
+    return;
+  }
+  var p=PERSON_FILES[personKey];
+  var w=cont.clientWidth||390,h=cont.clientHeight||620;
+  var scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x08080a);
+  var camera=new THREE.PerspectiveCamera(42,w/h,0.1,100);
+  camera.position.set(0.55,1.35,3.4);
+  var renderer;
+  try{
+    renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+  }catch(err){
+    showPhotoFallback(personKey,'WebGL unavailable');
+    return;
+  }
+  renderer.setSize(w,h);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.domElement.style.touchAction='none';
+  cont.appendChild(renderer.domElement);
+  var controls=new THREE.OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true;controls.dampingFactor=.08;controls.enablePan=false;
+  controls.minDistance=1.7;controls.maxDistance=6.5;
+  controls.target.set(0,1.0,0);
+  controls.autoRotate=true;controls.autoRotateSpeed=.35;
+
+  scene.add(new THREE.HemisphereLight(0xcfd6e6,0x3a3028,.85));
+  var keyL=new THREE.DirectionalLight(0xfff1dc,1.1);keyL.position.set(2.5,3.5,2.5);scene.add(keyL);
+  var fillL=new THREE.DirectionalLight(0x9db4c8,.4);fillL.position.set(-2.5,1.5,-1);scene.add(fillL);
+  var rimL=new THREE.PointLight(0xb08d57,.7,12);rimL.position.set(0,2.4,-2.4);scene.add(rimL);
+
+  var ring=new THREE.Mesh(new THREE.RingGeometry(0.62,0.65,64),new THREE.MeshBasicMaterial({color:0xb08d57,transparent:true,opacity:.22,side:THREE.DoubleSide}));
+  ring.rotation.x=-Math.PI/2;ring.position.y=0.005;scene.add(ring);
+
+  var root=new THREE.Group();scene.add(root);
+  var v={scene:scene,camera:camera,renderer:renderer,controls:controls,root:root,raf:null,personKey:personKey,noColorModel:null,colorModel:null,colorLoading:false,hotspots:[],mat:'noColor'};
+  viewer3d=v;
+
+  var clock=new THREE.Clock();
+  function loop(){
+    if(viewer3d!==v)return;
+    v.raf=requestAnimationFrame(loop);
+    var t=clock.getElapsedTime();
+    for(var i=0;i<v.hotspots.length;i++){
+      var s=1+Math.sin(t*2.4+i*1.7)*0.14;
+      v.hotspots[i].scale.setScalar(s);
+    }
+    controls.update();
+    renderer.render(scene,camera);
+  }
+  loop();
+
+  var down=null;
+  renderer.domElement.addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY,t:Date.now()};});
+  renderer.domElement.addEventListener('pointerup',function(e){
+    if(!down)return;
+    var dx=e.clientX-down.x,dy=e.clientY-down.y;
+    var tap=(Date.now()-down.t<420)&&(dx*dx+dy*dy<144);
+    down=null;
+    if(!tap){var pp=$('part-pop');if(pp)pp.style.display='none';return;}
+    var rect=renderer.domElement.getBoundingClientRect();
+    var pt=new THREE.Vector2(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+    var rc=new THREE.Raycaster();rc.setFromCamera(pt,camera);
+    var hits=rc.intersectObjects(v.hotspots,true);
+    if(hits.length){
+      var o=hits[0].object;
+      while(o&&!o.userData.part)o=o.parent;
+      if(o&&o.userData.part)showPart(o.userData.part);
+    }else{
+      var pp2=$('part-pop');if(pp2)pp2.style.display='none';
+    }
+  });
+
+  var loader=new THREE.GLTFLoader();
+  showViewerLoading('Loading warrior - 0%');
+  loader.load(ASSETS[personKey].noColor+p.noColor,function(gltf){
+    if(viewer3d!==v)return;
+    var model=gltf.scene;
+    prepModel(model);
+    normalizeRoot(model,2.0);
+    root.add(model);
+    v.noColorModel=model;
+    addHotspots(v);
+    hideViewerLoading();
+  },function(ev){
+    if(viewer3d!==v)return;
+    if(ev&&ev.total){
+      var pct=Math.min(99,Math.round(ev.loaded/ev.total*100));
+      showViewerLoading('Loading warrior - '+pct+'%');
+    }
+  },function(err){
+    if(viewer3d!==v)return;
+    if(window.console)console.error('GLB load failed:',ASSETS[personKey].noColor+p.noColor,err);
+    showPhotoFallback(personKey,location.protocol==='file:'?'3D requires a local server':'Model failed to load');
+  });
+}
+
+function addHotspots(v){
+  var spots=[{part:'face',x:0,y:1.74,z:0.16},{part:'costume',x:0,y:1.16,z:0.16},{part:'weapon',x:0.36,y:0.98,z:0.14}];
+  spots.forEach(function(s){
+    var g=new THREE.Group();
+    var dot=new THREE.Mesh(new THREE.SphereGeometry(0.028,16,16),new THREE.MeshBasicMaterial({color:0xe8c547,depthTest:false,depthWrite:false,transparent:true,opacity:.95}));
+    dot.renderOrder=999;
+    var ring=new THREE.Mesh(new THREE.RingGeometry(0.05,0.065,32),new THREE.MeshBasicMaterial({color:0xd4b87a,depthTest:false,depthWrite:false,transparent:true,opacity:.5,side:THREE.DoubleSide}));
+    ring.renderOrder=998;
+    g.add(dot);g.add(ring);
+    g.position.set(s.x,s.y,s.z);
+    g.userData.part=s.part;
+    v.scene.add(g);
+    v.hotspots.push(g);
+  });
+}
+
+function loadColorFor(v){
+  var p=PERSON_FILES[v.personKey];
+  if(!window.THREE||!window.THREE.GLTFLoader)return;
+  v.colorLoading=true;
+  showViewerLoading('Restoring colors - 0%');
+  var loader=new THREE.GLTFLoader();
+  loader.load(ASSETS[v.personKey].color+p.color,function(gltf){
+    if(viewer3d!==v)return;
+    var model=gltf.scene;
+    prepModel(model);
+    normalizeRoot(model,2.0);
+    model.visible=false;
+    v.root.add(model);
+    v.colorModel=model;
+    v.colorLoading=false;
+    hideViewerLoading();
+    setMaterial('color');
+    if(state.restored.indexOf('p_'+v.personKey)<0){state.restored.push('p_'+v.personKey);save();}
+    toast('Restored palette - pigment recovered');
+  },function(ev){
+    if(viewer3d!==v)return;
+    if(ev&&ev.total)showViewerLoading('Restoring colors - '+Math.min(99,Math.round(ev.loaded/ev.total*100))+'%');
+  },function(){
+    if(viewer3d!==v)return;
+    v.colorLoading=false;
+    hideViewerLoading();
+    toast('Restored model unavailable');
+    setMaterial('noColor');
+  });
+}
+
+function setMaterial(mat){
+  var v=viewer3d;if(!v)return;
+  if(mat==='color'&&!v.colorModel)return;
+  v.mat=mat;
+  if(v.noColorModel)v.noColorModel.visible=(mat==='noColor');
+  if(v.colorModel)v.colorModel.visible=(mat==='color');
+  $$('#mat-toggle .sw-mat').forEach(function(b){b.classList.toggle('on',b.dataset.mat===mat);});
+}
+
+function showViewerNotice(msg){
+  var old=$('viewer-notice');if(old&&old.parentNode)old.parentNode.removeChild(old);
+  var n=document.createElement('div');
+  n.id='viewer-notice';
+  n.style.cssText='position:absolute;left:14px;right:14px;top:148px;z-index:7;background:rgba(176,141,87,.12);border:1px solid rgba(176,141,87,.38);border-radius:12px;padding:10px 14px;font-size:11px;line-height:1.65;color:var(--bronze-light)';
+  n.textContent=msg;
+  var viewer=$('scan-viewer');if(viewer)viewer.appendChild(n);
+}
+function showPhotoFallback(personKey,reason){
+  dispose3D();
+  var cont=$('viewer-canvas');if(!cont)return;
+  cont.innerHTML='';
+  var p=PERSON_FILES[personKey];
+  var wrap=document.createElement('div');
+  wrap.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:70px 12px 130px';
+  var img=document.createElement('img');
+  img.src=ASSETS[personKey].photo+p.photo;
+  img.style.cssText='max-width:100%;max-height:100%;object-fit:contain;filter:grayscale(.15) contrast(1.05);border-radius:8px';
+  img.onerror=function(){this.style.display='none';};
+  wrap.appendChild(img);
+  cont.appendChild(wrap);
+  [{part:'face',t:'24%',l:'50%'},{part:'costume',t:'52%',l:'50%'},{part:'weapon',t:'60%',l:'68%'}].forEach(function(s){
+    var b=document.createElement('button');
+    b.className='fb-hotspot';
+    b.style.top=s.t;b.style.left=s.l;
+    b.onclick=function(){showPart(s.part);};
+    cont.appendChild(b);
+  });
+  var mt=$('mat-toggle');if(mt)mt.style.display='none';
+  var vh=$('viewer-hint');if(vh)vh.textContent='REFERENCE PHOTO / TAP GOLDEN DOTS';
+  hideViewerLoading();
+  if(location.protocol==='file:'){
+    showViewerNotice('2D reference mode. Chrome blocks local GLB files here - double-click start-preview.cmd in the qin folder, then open http://127.0.0.1:8787/ to view the real 3D warrior.');
+  }else{
+    showViewerNotice('3D model could not be loaded ('+reason+'). Showing the reference photo.');
+  }
+  toast(reason+' - showing reference photo');
+}
+
+function dispose3D(){
+  var v=viewer3d;
+  if(!v)return;
+  viewer3d=null;
+  if(v.raf)cancelAnimationFrame(v.raf);
+  try{
+    v.scene.traverse(function(o){
+      if(o.geometry)o.geometry.dispose();
+      if(o.material){
+        var ms=Array.isArray(o.material)?o.material:[o.material];
+        ms.forEach(function(m){if(m&&m.dispose)m.dispose();});
+      }
+    });
+    if(v.controls&&v.controls.dispose)v.controls.dispose();
+    if(v.renderer){
+      try{if(v.renderer.forceContextLoss)v.renderer.forceContextLoss();}catch(e2){}
+      v.renderer.dispose();
+      if(v.renderer.domElement&&v.renderer.domElement.parentNode)v.renderer.domElement.parentNode.removeChild(v.renderer.domElement);
+    }
+  }catch(e){}
+}
+
+function closeViewer(){
+  dispose3D();
+  var v=$('scan-viewer');if(v)v.style.display='none';
+  var pop=$('part-pop');if(pop)pop.style.display='none';
+  var c=$('viewer-canvas');if(c)c.innerHTML='';
+  currentPart=null;
+}
+
+function showPart(part){
+  var info=PART_INFO[part];if(!info)return;
+  currentPart=part;
+  currentItem=info.item;
+  var pop=$('part-pop');
+  if(pop){
+    var t=$('pop-title'),d=$('pop-desc');
+    if(t)t.textContent=info.title;
+    if(d)d.textContent=info.desc;
+    pop.style.display='block';
+  }
+  var it=$('info-title'),id=$('info-desc');
+  if(it)it.textContent=info.item.title;
+  if(id)id.textContent=info.item.desc;
+  var btn=$('btn-add-gallery');
+  if(btn){btn.textContent='Add to Gallery';btn.style.opacity='1';}
+}
+
+function setInfo(mode){
+  if(mode!=='default')return;
+  var p=PERSON_FILES[state.currentPerson]||PERSON_FILES.person1;
+  currentPart=null;
+  currentItem={label:p.name+' figure',cat:'face',title:p.name+' - Excavated terracotta',desc:'Standing figure / 2.0 m / '+p.code};
+  var it=$('info-title'),id=$('info-desc');
+  if(it)it.textContent=currentItem.title;
+  if(id)id.textContent=currentItem.desc;
+  var btn=$('btn-add-gallery');
+  if(btn){btn.textContent='Add to Gallery';btn.style.opacity='1';}
+}
+
+function refreshGalleryPage(){
+  var old=$('page-gallery');if(!old)return;
+  var wasActive=old.classList.contains('active');
+  old.parentNode.removeChild(old);
+  if(pages.gallery)pages.gallery();
+  var np=$('page-gallery');
+  if(np&&wasActive)np.classList.add('active');
+}
+
+function addCurrentToGallery(){
+  if(!currentItem){toast('Nothing selected');return;}
+  var it=currentItem;
+  var uid='scan_'+it.cat+'_'+(state.currentPerson||'x')+'_'+(currentPart||'default');
+  if(state.collected.indexOf(uid)>=0){toast('Already in your gallery');return;}
+  state.collected.push(uid);
+  for(var i=0;i<EXHIBITS.length;i++){
+    var ex=EXHIBITS[i];
+    if(ex.category===it.cat&&!ex.unlocked){
+      ex.unlocked=true;
+      state.unlocked[ex.id]=true;
+      state.collected.push(ex.id);
+      break;
+    }
+  }
+  state.records=(state.records||0)+1;
+  save();
+  refreshGalleryPage();
+  var btn=$('btn-add-gallery');
+  if(btn){btn.textContent='Added';btn.style.opacity='.65';setTimeout(function(){btn.textContent='Add to Gallery';btn.style.opacity='1';},1600);}
+  toast('Added - '+it.label);
+}
+
+/* ========== PAGE: GAME ========== */
+registerPage('game',function(){
+  var container=$('pages');
+  var div=document.createElement('div');
+  div.id='page-game';div.className='page';
+  div.innerHTML=
+    '<div style="padding:52px 20px 20px;text-align:center">'+
+      '<h2 style="font-size:24px;margin-bottom:4px">Arena</h2>'+
+      '<p style="font-size:12px;color:var(--text-dim);letter-spacing:2px">TRAINING GROUNDS</p>'+
+    '</div>'+
+    '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 20px">'+
+      '<div style="width:200px;height:200px;background:linear-gradient(135deg,rgba(176,141,87,.1),rgba(176,141,87,.02));border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin-bottom:24px">'+
+        '<span style="font-size:80px;opacity:.15">&#x2620;</span>'+
+      '</div>'+
+      '<div style="display:flex;gap:20px;margin-bottom:28px">'+
+        '<div style="text-align:center">'+
+          '<p style="font-size:22px;font-weight:700;color:var(--gold)">'+state.level+'</p>'+
+          '<p style="font-size:10px;color:var(--text-dim);letter-spacing:1px">LEVEL</p>'+
+        '</div>'+
+        '<div style="width:1px;background:var(--border)"></div>'+
+        '<div style="text-align:center">'+
+          '<p style="font-size:22px;font-weight:700;color:var(--gold)">'+state.xp+'</p>'+
+          '<p style="font-size:10px;color:var(--text-dim);letter-spacing:1px">XP</p>'+
+        '</div>'+
+        '<div style="width:1px;background:var(--border)"></div>'+
+        '<div style="text-align:center">'+
+          '<p style="font-size:22px;font-weight:700;color:var(--gold)">'+state.gold+'</p>'+
+          '<p style="font-size:10px;color:var(--text-dim);letter-spacing:1px">GOLD</p>'+
+        '</div>'+
+      '</div>'+
+      '<button id="btn-enter-game" style="padding:14px 48px;border-radius:999px;border:none;background:linear-gradient(135deg,var(--bronze),var(--bronze-dark));color:#fff;font-size:15px;letter-spacing:1px;cursor:pointer;box-shadow:0 8px 24px rgba(176,141,87,.25)">Enter Arena</button>'+
+    '</div>';
+  container.appendChild(div);
+  $('btn-enter-game').onclick=function(){toast('Coming Soon');};
+});
+
+/* ========== PAGE: PROFILE ========== */
+registerPage('profile',function(){
+  var container=$('pages');
+  var div=document.createElement('div');
+  div.id='page-profile';div.className='page';
+  div.innerHTML=
+    '<div style="padding:52px 20px 20px;text-align:center">'+
+      '<div style="position:relative;display:inline-block;margin-bottom:12px">'+
+        '<div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--surface),var(--surface-light));border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:36px">&#x1F464;</div>'+
+        '<div style="position:absolute;inset:-4px;border-radius:50%;border:2px solid transparent;border-top-color:var(--bronze);border-right-color:var(--bronze);animation:spin 3s linear infinite"></div>'+
+      '</div>'+
+      '<h2 style="font-size:18px;margin-bottom:2px">Xianyang Youth</h2>'+
+      '<p style="font-size:12px;color:var(--bronze);font-weight:600">LV.'+state.level+'</p>'+
+    '</div>'+
+    '<div style="display:flex;gap:12px;padding:0 20px;margin-bottom:20px">'+
+      '<div style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center">'+
+        '<p style="font-size:18px;font-weight:700;color:var(--bronze)">'+state.collected.length+'</p>'+
+        '<p style="font-size:10px;color:var(--text-dim);margin-top:2px">COLLECTED</p>'+
+      '</div>'+
+      '<div style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center">'+
+        '<p style="font-size:18px;font-weight:700;color:var(--bronze)">'+state.restored.length+'</p>'+
+        '<p style="font-size:10px;color:var(--text-dim);margin-top:2px">RESTORED</p>'+
+      '</div>'+
+      '<div style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center">'+
+        '<p style="font-size:18px;font-weight:700;color:var(--bronze)">'+state.records+'</p>'+
+        '<p style="font-size:10px;color:var(--text-dim);margin-top:2px">RECORDS</p>'+
+      '</div>'+
+    '</div>'+
+    '<div style="padding:0 20px 20px">'+
+      '<h3 style="font-size:14px;color:var(--text-dim);margin-bottom:12px;letter-spacing:1px">ACHIEVEMENTS</h3>'+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">'+
+        '<div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--bronze),var(--bronze-dark));display:flex;align-items:center;justify-content:center;font-size:22px">&#x2B50;</div>'+
+        '<div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--surface),var(--surface-light));border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px">&#x1F3C6;</div>'+
+        '<div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--surface),var(--surface-light));border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px">&#x1F50D;</div>'+
+        '<div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--surface),var(--surface-light));border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px">&#x1F4DA;</div>'+
+        '<div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--surface),var(--surface-light));border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px">&#x1F30D;</div>'+
+      '</div>'+
+      '<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden">'+
+        '<div class="menu-item" style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span style="font-size:13px">My Achievements</span><span style="color:var(--text-dim)">&#x203A;</span></div>'+
+        '<div class="menu-item" style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span style="font-size:13px">My Collection</span><span style="color:var(--text-dim)">&#x203A;</span></div>'+
+        '<div class="menu-item" style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span style="font-size:13px">Exhibition Footprints</span><span style="color:var(--text-dim)">&#x203A;</span></div>'+
+        '<div class="menu-item" style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span style="font-size:13px">Settings</span><span style="color:var(--text-dim)">&#x203A;</span></div>'+
+        '<div class="menu-item" style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span style="font-size:13px">Help</span><span style="color:var(--text-dim)">&#x203A;</span></div>'+
+        '<div class="menu-item" style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;color:var(--accent)"><span style="font-size:13px">Logout</span><span>&#x203A;</span></div>'+
+      '</div>'+
+    '</div>';
+  container.appendChild(div);
+  $$('.menu-item').forEach(function(item){item.onclick=function(){toast(item.textContent);};});
+});
+
+/* ========== INIT ========== */
+renderTabBar();
+switchPage('home');
+if(location.protocol==='file:'){
+  setTimeout(function(){toast('For the real 3D warriors, run start-preview.cmd');},1400);
+}
+
+})();
+</script>
+</body>
+</html>
